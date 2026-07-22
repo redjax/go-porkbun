@@ -26,11 +26,16 @@ func Execute() error {
 	case "domains":
 		return Domains(client)
 
+	case "dns":
+		if len(os.Args) < 3 {
+			return fmt.Errorf("usage: porkbun-cli dns <domain>")
+		}
+		return DNS(client, os.Args[2])
+
 	case "check":
 		if len(os.Args) < 3 {
 			return fmt.Errorf("usage: porkbun-cli check <domain>")
 		}
-
 		return Check(client, os.Args[2])
 
 	case "watch":
@@ -51,6 +56,9 @@ Usage:
 
   porkbun-cli domains
       List domains
+
+  porkbun-cli dns <domain>
+      List DNS records for a domain
 
   porkbun-cli check <domain>
       Check domain availability

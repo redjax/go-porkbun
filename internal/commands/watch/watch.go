@@ -6,59 +6,35 @@ import (
 	"time"
 
 	"github.com/redjax/go-porkbun/internal/api"
+	"github.com/redjax/go-porkbun/internal/config"
 )
 
 const defaultInterval = 5 * time.Minute
 
 func Execute(client *api.Client) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
 	if len(os.Args) < 3 {
 		usage()
 		return nil
 	}
 
-	interval := defaultInterval
-	domain := ""
-
-	for i := 3; i < len(os.Args); i++ {
-		switch os.Args[i] {
-
-		case "--interval":
-			if i+1 >= len(os.Args) {
-				return fmt.Errorf("--interval requires a duration")
-			}
-
-			d, err := time.ParseDuration(os.Args[i+1])
-			if err != nil {
-				return fmt.Errorf("invalid interval %q: %w", os.Args[i+1], err)
-			}
-
-			interval = d
-			i++
-
-		case "--domain":
-			if i+1 >= len(os.Args) {
-				return fmt.Errorf("--domain requires a domain name")
-			}
-
-			domain = os.Args[i+1]
-			i++
-
-		case "-h", "--help":
-			usage()
-			return nil
-
-		default:
-			return fmt.Errorf("unknown option: %s", os.Args[i])
-		}
-	}
-
 	switch os.Args[2] {
-
 	case "transfers":
-		return Transfers(client, interval, domain)
+		domain := ""
+		if len(os.Args) > 3 {
+			domain = os.Args[3]
+		}
+		return Transfers(client, cfg.WatchInterval, domain)
 
-	case "availability":
-		return Availability(client, interval)
+	case "dns":
+		if len(os.Args) < 4 {
+			return fmt.Errorf("usage: porkbun-cli watch dns <domain>")
+		}
+		return DNS(client, cfg.WatchInterval, os.Args[3])
 
 	default:
 		usage()
@@ -86,5 +62,8 @@ Examples:
 
   porkbun-cli watch transfers --domain techobyte.xyz
 
-  porkbun-cli watch transfers --domain techobyte.xyz --interval 15s`)
+  porkbun-cli watch transfers --domain techobyte.xyz --interval 15s
+
+  porkbun-cli watch dns <domain>
+      Watch DNS record changes`)
 }
