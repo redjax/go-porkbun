@@ -72,11 +72,7 @@ func (c *Client) CheckDomain(domain string) (*CheckDomainResponse, error) {
 		return nil, err
 	}
 
-	url := fmt.Sprintf(
-		"%s/domain/checkDomain/%s",
-		baseURL,
-		domain,
-	)
+	url := fmt.Sprintf("%s/domain/checkDomain/%s", baseURL, domain)
 
 	req, err := http.NewRequest(
 		http.MethodPost,
