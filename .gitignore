@@ -1,0 +1,16 @@
+## Go build
+bin/
+dist/
+*.exe
+
+## Secrets
+env/
+.env
+*.env
+*.env.*
+*.local
+*.local.*
+
+## Allow rules
+!*.*example*
+!*example*.*
