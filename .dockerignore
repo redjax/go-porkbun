@@ -1,0 +1,9 @@
+.git
+.env
+.envrc
+.envrc.local
+
+*.md
+
+tmp/
+bin/

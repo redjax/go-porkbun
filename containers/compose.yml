@@ -1,0 +1,25 @@
+---
+services:
+  porkbun-watch-transfers:
+    build:
+      context: ..
+      dockerfile: containers/Dockerfile
+
+    container_name: porkbun-watch
+
+    restart: unless-stopped
+
+    command:
+      - watch
+      - transfers
+      - --interval
+      - ${PORKBUN_TRANSFER_WATCH_INTERVAL:-5m}
+
+    environment:
+      PORKBUN_API_KEY: ${PORKBUN_API_KEY}
+      PORKBUN_API_SECRET: ${PORKBUN_API_SECRET}
+
+      NOTIFY_GOTIFY: ${NOTIFY_GOTIFY:-false}
+
+      GOTIFY_URL: ${GOTIFY_URL}
+      GOTIFY_TOKEN: ${GOTIFY_TOKEN}
