@@ -1,9 +1,9 @@
 package watch
 
 import (
+	"flag"
 	"fmt"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/redjax/go-porkbun/internal/api"
@@ -25,11 +25,7 @@ func Execute(client *api.Client) error {
 
 	switch os.Args[2] {
 	case "transfers":
-		domain := ""
-		if len(os.Args) > 3 {
-			domain = os.Args[3]
-		}
-		return Transfers(client, cfg.WatchInterval, domain)
+		return executeTransfers(client, cfg)
 
 	case "dns":
 		if len(os.Args) < 4 {
@@ -37,21 +33,26 @@ func Execute(client *api.Client) error {
 		}
 		return DNS(client, cfg.WatchInterval, os.Args[3])
 
-	case "domains":
-		thresholdDays := 30
-		if len(os.Args) > 3 {
-			if n, err := strconv.Atoi(os.Args[3]); err == nil {
-				thresholdDays = n
-			} else {
-				return fmt.Errorf("usage: porkbun-cli watch domains [threshold-days]")
-			}
-		}
-		return Expiration(client, cfg.WatchInterval, thresholdDays)
-
 	default:
 		usage()
 		return nil
 	}
+}
+
+func executeTransfers(client *api.Client, cfg *config.Config) error {
+	fs := flag.NewFlagSet("watch transfers", flag.ContinueOnError)
+	interval := fs.Duration("interval", cfg.WatchInterval, "poll interval")
+	domain := fs.String("domain", "", "watch a single transfer")
+
+	if err := fs.Parse(os.Args[3:]); err != nil {
+		return err
+	}
+
+	if fs.NArg() > 0 && *domain == "" {
+		*domain = fs.Arg(0)
+	}
+
+	return Transfers(client, *interval, *domain)
 }
 
 func usage() {
@@ -77,8 +78,5 @@ Examples:
   porkbun-cli watch transfers --domain techobyte.xyz --interval 15s
 
   porkbun-cli watch dns <domain>
-      Watch DNS record changes
-
-  porkbun-cli watch domains [threshold-days]
-      Watch domains expiring soon (default threshold: 30 days)`)
+      Watch DNS record changes`)
 }
