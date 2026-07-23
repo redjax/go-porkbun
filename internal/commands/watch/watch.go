@@ -3,6 +3,7 @@ package watch
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/redjax/go-porkbun/internal/api"
@@ -36,6 +37,17 @@ func Execute(client *api.Client) error {
 		}
 		return DNS(client, cfg.WatchInterval, os.Args[3])
 
+	case "domains":
+		thresholdDays := 30
+		if len(os.Args) > 3 {
+			if n, err := strconv.Atoi(os.Args[3]); err == nil {
+				thresholdDays = n
+			} else {
+				return fmt.Errorf("usage: porkbun-cli watch domains [threshold-days]")
+			}
+		}
+		return Expiration(client, cfg.WatchInterval, thresholdDays)
+
 	default:
 		usage()
 		return nil
@@ -65,5 +77,8 @@ Examples:
   porkbun-cli watch transfers --domain techobyte.xyz --interval 15s
 
   porkbun-cli watch dns <domain>
-      Watch DNS record changes`)
+      Watch DNS record changes
+
+  porkbun-cli watch domains [threshold-days]
+      Watch domains expiring soon (default threshold: 30 days)`)
 }
