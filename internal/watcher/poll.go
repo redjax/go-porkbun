@@ -1,6 +1,7 @@
 package watcher
 
 import (
+	"strings"
 	"time"
 
 	"github.com/redjax/go-porkbun/internal/api"
@@ -106,6 +107,13 @@ func (p *Poller) PollTransfers() (*PollResult, error) {
 func (p *Poller) PollTransfer(domain string) (*PollResult, error) {
 	result, err := p.client.GetTransfer(domain)
 	if err != nil {
+		if strings.Contains(err.Error(), "TRANSFER_NOT_FOUND") {
+			delete(p.state, domain)
+			return &PollResult{
+				Transfers: nil,
+				Changes:   nil,
+			}, nil
+		}
 		return nil, err
 	}
 
