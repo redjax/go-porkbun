@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: porkbun-watch
+data:
+  PORKBUN_TRANSFER_WATCH_INTERVAL: "5m"
+  NOTIFY_GOTIFY: "false"
+  GOTIFY_URL: "https://gotify.example.com"
+  NOTIFY_NTFY: "false"
+  NOTIFY_EMAIL: "false"

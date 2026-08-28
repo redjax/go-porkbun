@@ -1,0 +1,56 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: porkbun-watch
+  labels:
+    app.kubernetes.io/name: porkbun-watch
+    app.kubernetes.io/component: watcher
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: porkbun-watch
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: porkbun-watch
+        app.kubernetes.io/component: watcher
+    spec:
+      containers:
+        - name: porkbun-watch
+          image: porkbun-cli
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - porkbun-cli
+
+          args:
+            - watch
+            - transfers
+            - --interval
+            - "$(PORKBUN_TRANSFER_WATCH_INTERVAL)"
+
+          envFrom:
+            - configMapRef:
+                name: porkbun-watch
+            - secretRef:
+                name: porkbun-watch
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            # runAsNonRoot: true
+
+          resources:
+            requests:
+              cpu: 10m
+              memory: 12Mi
+            limits:
+              cpu: 100m
+              memory: 24Mi
