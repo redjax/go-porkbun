@@ -10,6 +10,8 @@ env/
 *.env.*
 *.local
 *.local.*
+*.secret.y[a]ml
+secret*.y[a]ml
 
 ## Allow rules
 !*.*example*
